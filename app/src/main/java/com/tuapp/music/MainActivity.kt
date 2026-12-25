@@ -13,7 +13,9 @@ import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalConfiguration
 import androidx.media3.common.MediaItem
+import androidx.media3.common.Player
 import androidx.media3.exoplayer.ExoPlayer
 import com.tuapp.music.data.LocalMusicRepository
 import com.tuapp.music.ui.components.*
@@ -26,6 +28,7 @@ class MainActivity : ComponentActivity() {
     private var songs by mutableStateOf<List<LocalMusicRepository.Song>>(emptyList())
     private var currentSong by mutableStateOf<LocalMusicRepository.Song?>(null)
     private var isPlaying by mutableStateOf(false)
+    private var progress by mutableStateOf(0f)
 
     private val requestPermission = registerForActivityResult(
         ActivityResultContracts.RequestPermission()
@@ -41,33 +44,52 @@ class MainActivity : ComponentActivity() {
             Manifest.permission.READ_EXTERNAL_STORAGE
         requestPermission.launch(perm)
 
+        player.addListener(object : Player.Listener {
+            override fun onIsPlayingChanged(playing: Boolean) {
+                isPlaying = playing
+            }
+        })
+
         setContent {
             MusicAppTheme {
-                Box(Modifier.fillMaxSize().background(Color(0xFF1E1E1E))) {
+                val config = LocalConfiguration.current
+                val isLandscape = config.screenWidthDp > config.screenHeightDp
+
+                Box(Modifier.fillMaxSize().background(Color(0xFF181818))) {
                     Row(Modifier.fillMaxSize()) {
-                        Sidebar()
+                        Sidebar(compact = !isLandscape)
                         Box(Modifier.weight(1f).fillMaxHeight()) {
-                            HomeScreen(songs, onSongClick = { s ->
+                            HomeScreen(songs) { s ->
                                 currentSong = s
                                 player.setMediaItem(MediaItem.fromUri(s.uri))
                                 player.prepare()
                                 player.play()
-                                isPlaying = true
-                            })
+                            }
                         }
-                        NowPlayingPanel(currentSong)
+                        if (isLandscape) {
+                            NowPlayingPanel(currentSong)
+                        }
                     }
                     PlayerBar(
                         song = currentSong,
+                        isPlaying = isPlaying,
+                        progress = progress,
                         onPlayPause = {
-                            if (player.isPlaying) {
-                                player.pause(); isPlaying = false
-                            } else {
-                                player.play(); isPlaying = true
-                            }
+                            if (player.isPlaying) player.pause() else player.play()
                         },
                         modifier = Modifier.align(Alignment.BottomCenter)
                     )
+                }
+
+                // Actualizar progreso
+                LaunchedEffect(player) {
+                    while (true) {
+                        val dur = player.duration
+                        if (dur > 0) {
+                            progress = (player.currentPosition.toFloat() / dur.toFloat()).coerceIn(0f, 1f)
+                        }
+                        kotlinx.coroutines.delay(500)
+                    }
                 }
             }
         }
