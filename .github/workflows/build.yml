@@ -1,0 +1,15 @@
+.github/workflows/build.yml
+settings.gradle.kts
+build.gradle.kts
+gradle.properties
+app/build.gradle.kts
+app/src/main/AndroidManifest.xml
+app/src/main/java/com/tuapp/music/MainActivity.kt
+app/src/main/java/com/tuapp/music/ui/theme/Theme.kt
+app/src/main/java/com/tuapp/music/data/LocalMusicRepository.kt
+app/src/main/java/com/tuapp/music/ui/components/Sidebar.kt
+app/src/main/java/com/tuapp/music/ui/components/PlayerBar.kt
+app/src/main/java/com/tuapp/music/ui/components/NowPlayingPanel.kt
+app/src/main/java/com/tuapp/music/ui/screens/HomeScreen.kt
+app/src/main/res/values/themes.xml
+app/src/main/res/values/strings.xml
