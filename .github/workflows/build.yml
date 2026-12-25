@@ -13,12 +13,11 @@ jobs:
         with:
           distribution: 'temurin'
           java-version: '17'
-      - uses: android-actions/setup-android@v3
-      - name: Grant execute permission
-        run: chmod +x gradlew || true
+      - uses: android-actions/setup-android@v4
+      - name: Setup Gradle
+        uses: gradle/actions/setup-gradle@v4
       - name: Build APK
-        run: |
-          if [ -f gradlew ]; then ./gradlew assembleDebug; else gradle assembleDebug; fi
+        run: gradle assembleDebug
       - uses: actions/upload-artifact@v4
         with:
           name: app-debug
